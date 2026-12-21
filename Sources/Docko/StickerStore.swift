@@ -1,6 +1,7 @@
 import AppKit
 import Foundation
 import ServiceManagement
+import UniformTypeIdentifiers
 
 struct StickerItem: Identifiable, Codable, Equatable {
     let id: UUID
@@ -123,6 +124,37 @@ final class StickerStore: ObservableObject {
         } catch {
             errorMessage = error.localizedDescription
         }
+    }
+
+    func importFromPasteboard(_ pasteboard: NSPasteboard = .general) async {
+        if let pngData = pasteboard.data(forType: .png),
+           let image = NSImage(data: pngData) {
+            await importImage(image)
+            return
+        }
+
+        if let heicData = pasteboard.data(forType: NSPasteboard.PasteboardType(UTType.heic.identifier)),
+           let image = NSImage(data: heicData) {
+            await importImage(image)
+            return
+        }
+
+        if let images = pasteboard.readObjects(forClasses: [NSImage.self], options: nil) as? [NSImage],
+           let image = images.first {
+            await importImage(image)
+            return
+        }
+
+        if let urls = pasteboard.readObjects(
+            forClasses: [NSURL.self],
+            options: [.urlReadingFileURLsOnly: true]
+        ) as? [URL],
+           let url = urls.first {
+            await importFile(at: url)
+            return
+        }
+
+        errorMessage = "Clipboard does not contain an image."
     }
 
     func applyCurrentDockIcon() {

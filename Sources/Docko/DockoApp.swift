@@ -9,5 +9,15 @@ struct DockoApp: App {
             ContentView(store: appDelegate.store)
         }
         .windowResizability(.contentSize)
+        .commands {
+            CommandGroup(replacing: .pasteboard) {
+                Button("Paste") {
+                    Task {
+                        await appDelegate.store.importFromPasteboard()
+                    }
+                }
+                .keyboardShortcut("v", modifiers: .command)
+            }
+        }
     }
 }

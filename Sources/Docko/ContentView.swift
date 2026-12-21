@@ -109,6 +109,12 @@ struct ContentView: View {
                     .controlSize(.small)
             }
 
+            Button("Paste") {
+                Task {
+                    await store.importFromPasteboard()
+                }
+            }
+
             Button("Photos") {
                 isShowingPhotosPicker = true
             }
