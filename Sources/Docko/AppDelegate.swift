@@ -10,8 +10,28 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         store.applyCurrentDockIcon()
     }
 
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
+        false
+    }
+
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        if !flag {
+            NSApp.activate(ignoringOtherApps: true)
+            if let window = sender.windows.first(where: { $0.canBecomeMain }) {
+                window.makeKeyAndOrderFront(nil)
+            }
+        }
+        return true
+    }
+
     func applicationDockMenu(_ sender: NSApplication) -> NSMenu? {
         let menu = NSMenu()
+
+        let openItem = NSMenuItem(title: "Open Window", action: #selector(openMainWindow), keyEquivalent: "")
+        openItem.target = self
+        menu.addItem(openItem)
+
+        menu.addItem(NSMenuItem.separator())
 
         let nextItem = NSMenuItem(title: "Next Sticker", action: #selector(nextSticker), keyEquivalent: "")
         nextItem.target = self
@@ -39,6 +59,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
 
         return menu
+    }
+
+    @objc private func openMainWindow() {
+        NSApp.activate(ignoringOtherApps: true)
+        if let window = NSApp.windows.first(where: { $0.canBecomeMain }) {
+            window.makeKeyAndOrderFront(nil)
+        }
     }
 
     @objc private func nextSticker() {

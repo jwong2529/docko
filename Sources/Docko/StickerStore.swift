@@ -1,5 +1,6 @@
 import AppKit
 import Foundation
+import ServiceManagement
 
 struct StickerItem: Identifiable, Codable, Equatable {
     let id: UUID
@@ -17,6 +18,7 @@ final class StickerStore: ObservableObject {
     @Published var selectedStickerID: UUID?
     @Published var isProcessing = false
     @Published var errorMessage: String?
+    @Published var launchAtLogin = SMAppService.mainApp.status == .enabled
 
     private let fileManager = FileManager.default
     private let selectedKey = "Docko.selectedStickerID"
@@ -129,6 +131,21 @@ final class StickerStore: ObservableObject {
             return
         }
         applyDockIcon(for: item)
+    }
+
+    func setLaunchAtLogin(_ enabled: Bool) {
+        errorMessage = nil
+        do {
+            if enabled {
+                try SMAppService.mainApp.register()
+            } else {
+                try SMAppService.mainApp.unregister()
+            }
+            launchAtLogin = SMAppService.mainApp.status == .enabled
+        } catch {
+            launchAtLogin = SMAppService.mainApp.status == .enabled
+            errorMessage = "Could not update Launch at Login: \(error.localizedDescription)"
+        }
     }
 
     private func applyDockIcon(for item: StickerItem) {

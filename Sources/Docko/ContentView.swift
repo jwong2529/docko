@@ -37,6 +37,8 @@ struct ContentView: View {
             } else {
                 stickerGridView
             }
+
+            footerView
         }
         .padding(20)
         .frame(minWidth: 460, minHeight: 380)
@@ -115,6 +117,26 @@ struct ContentView: View {
                 isShowingFileImporter = true
             }
             .buttonStyle(.borderedProminent)
+        }
+    }
+
+    private var footerView: some View {
+        HStack {
+            Toggle(
+                "Launch at Login",
+                isOn: Binding(
+                    get: { store.launchAtLogin },
+                    set: { store.setLaunchAtLogin($0) }
+                )
+            )
+            .toggleStyle(.switch)
+            .controlSize(.small)
+
+            Spacer()
+
+            Text("Closing this window keeps your sticker in the Dock.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
         }
     }
 
