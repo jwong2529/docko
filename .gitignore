@@ -1,5 +1,8 @@
 .build/
 build/
+.swiftpm/
 .vscode/
 .DS_Store
+xcuserdata/
+DerivedData/
 .swiftpm/
