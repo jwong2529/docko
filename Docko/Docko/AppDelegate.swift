@@ -43,6 +43,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         randomItem.isEnabled = store.stickers.count > 1
         menu.addItem(randomItem)
 
+        let autoChangeTitle = store.isSchedulerEnabled
+            ? "Auto-Change: \(store.scheduleMode.label) (\(store.scheduleInterval.label))"
+            : "Auto-Change"
+        let autoChangeItem = NSMenuItem(title: autoChangeTitle, action: #selector(toggleAutoChange), keyEquivalent: "")
+        autoChangeItem.target = self
+        autoChangeItem.state = store.isSchedulerEnabled ? .on : .off
+        menu.addItem(autoChangeItem)
+
         if !store.stickers.isEmpty {
             menu.addItem(NSMenuItem.separator())
             for (index, sticker) in store.stickers.prefix(8).enumerated() {
@@ -74,6 +82,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     @objc private func randomSticker() {
         store.selectRandom()
+    }
+
+    @objc private func toggleAutoChange() {
+        store.toggleScheduler()
     }
 
     @objc private func selectStickerFromMenu(_ sender: NSMenuItem) {

@@ -38,6 +38,8 @@ struct ContentView: View {
                 stickerGridView
             }
 
+            schedulerBarView
+
             footerView
         }
         .padding(20)
@@ -124,6 +126,43 @@ struct ContentView: View {
             }
             .buttonStyle(.borderedProminent)
         }
+    }
+
+    private var schedulerBarView: some View {
+        HStack(spacing: 12) {
+            Toggle("Auto-Change", isOn: $store.isSchedulerEnabled)
+                .toggleStyle(.switch)
+                .controlSize(.small)
+
+            Picker("Mode", selection: $store.scheduleMode) {
+                ForEach(ScheduleMode.allCases) { mode in
+                    Text(mode.label).tag(mode)
+                }
+            }
+            .labelsHidden()
+            .pickerStyle(.segmented)
+            .frame(width: 140)
+            .disabled(!store.isSchedulerEnabled)
+
+            Picker("Every", selection: $store.scheduleInterval) {
+                ForEach(ScheduleInterval.allCases) { interval in
+                    Text(interval.label).tag(interval)
+                }
+            }
+            .frame(width: 120)
+            .disabled(!store.isSchedulerEnabled)
+
+            Spacer()
+
+            if store.isSchedulerEnabled && store.stickers.count < 2 {
+                Text("Add 2+ stickers")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+        .background(.quaternary.opacity(0.35), in: RoundedRectangle(cornerRadius: 10))
     }
 
     private var footerView: some View {
